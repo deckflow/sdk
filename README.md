@@ -1,32 +1,34 @@
 # Deckbase SDK
 
-`@deckflow/sdk` 是 Deckbase 的 JavaScript / TypeScript 客户端。它根据 API 契约生成方法名、参数和返回类型，支持 ESM 和 CommonJS，无运行时依赖。
+**English** · [简体中文](https://github.com/deckflow/sdk/blob/main/README-zh-CN.md)
 
-[提交反馈](https://github.com/deckflow/sdk/issues/new) · [查看已有问题](https://github.com/deckflow/sdk/issues)
+`@deckflow/sdk` is a JavaScript and TypeScript client for Deckbase. It generates method names, parameters, and return types from the API contracts. It supports both ESM and CommonJS and has no runtime dependencies.
 
-## 安装
+[Report an issue](https://github.com/deckflow/sdk/issues/new) · [Browse issues](https://github.com/deckflow/sdk/issues)
+
+## Installation
 
 ```sh
 npm install @deckflow/sdk
 ```
 
-Node.js 需要 22.12.0 或更高版本。浏览器需要支持 `fetch`，跨域访问时还需服务端允许相应来源。
+Use Node.js 22.12.0 or later. In a browser, you need `fetch` support. For cross-origin requests, the server must allow your application's origin.
 
-如果本机已将 `@deckflow` 指向 GitHub Packages，可在安装时显式选择 npm 公共仓库。
+If your npm configuration routes the `@deckflow` scope to GitHub Packages, you can select the public npm registry for this installation.
 
 ```sh
 npm install @deckflow/sdk --@deckflow:registry=https://registry.npmjs.org/
 ```
 
-从 GitHub Packages 安装时，请先配置有读取权限的凭据。
+To install from GitHub Packages, configure credentials with read access first.
 
 ```sh
 npm install @deckflow/sdk --@deckflow:registry=https://npm.pkg.github.com/
 ```
 
-## 快速开始
+## Quick start
 
-以下示例列出空间中的文件。将地址换成实际 API 地址，保留部署使用的路径前缀。传入会话令牌或 API Key 原文，客户端会自动添加 `Bearer` 前缀。请勿把长期 API Key 写进前端代码。
+This example lists files in a space. Replace the example URL with your API base URL, including any path prefix. Pass a session token or API key without the `Bearer` prefix. The client adds it automatically. Keep long-lived API keys out of browser code.
 
 ```ts
 import { createClient, type Params, type Result } from "@deckflow/sdk";
@@ -36,26 +38,26 @@ export async function listFiles(credential: string, spaceId: string) {
   const params: Params<"file.list"> = { spaceId, _maxResults: 20 };
   const page: Result<"file.list"> = await client.call("file.list", params);
 
-  console.log(`共 ${page.count} 个文件`);
+  console.log(`Total files: ${page.count}`);
   for (const file of page.rows) console.log(file.id, file.name);
   return page;
 }
 ```
 
-`call` 根据方法名推断参数和返回类型。封装自己的函数时，可用 `Method`、`Params<M>` 和 `Result<M>` 约束方法和数据，也可通过 `DeckbaseApi` 查阅完整契约。时间字段按 JSON 返回字符串。
+`call` infers the parameter and return types from the method name. Use `Method`, `Params<M>`, and `Result<M>` to type your own wrappers, or inspect `DeckbaseApi` for the full API contract. Date and time fields arrive as JSON strings.
 
-## 请求与错误处理
+## Requests and errors
 
-- `createClient` 的第三个参数可传入兼容 `fetch` 的函数，默认使用全局 `fetch`。
-- `client.call(method, params, { headers, signal, credentials })` 支持自定义请求头、取消请求和控制 Cookie 的发送。
-- HTTP 请求失败时，SDK 抛出的错误包含 `status` 和 `message`。服务端提供业务错误信息时，还可读取 `code` 和 `data`。
+- Pass a `fetch`-compatible function as the third argument to `createClient` to override the global `fetch`.
+- Use `client.call(method, params, { headers, signal, credentials })` to set request headers, cancel a request, or control when the browser sends cookies.
+- For HTTP errors, the SDK throws an error with `status` and `message`. The error also includes `code` and `data` when the server provides them.
 
-## 上传与实时通知
+## Uploads and real-time events
 
-- 使用 `uploadAvatar` 向 `space.setAvatar` 或 `spaceUser.setAvatar` 提交头像，使用 `uploadTool` 向 `tool.create` 或 `tool.batch` 提交工具输入。两者都支持 `Blob` 和 `File`，自动构建 multipart 请求。
-- 上传普通文件时，先通过上传会话获取签名地址，直传对象存储。上传校验通过后，将 `uploadId` 传给 `file.add`。
-- `client.subscribeEvents({ signal, onEvent, onState })` 通过 `/events` 订阅 SSE，断线后自动重连。收到 `ready` 或 `resync` 时重新读取当前数据，收到 `invalidate` 时刷新相关资源。调用对应的 `AbortController.abort()` 停止订阅。
+- Use `uploadAvatar` with `space.setAvatar` or `spaceUser.setAvatar` for avatars. Use `uploadTool` with `tool.create` or `tool.batch` for tool inputs. Both helpers accept `Blob` and `File` objects and build multipart requests automatically.
+- For regular files, start an upload session to get a signed URL. Upload the file directly to object storage. Once the upload passes verification, pass the `uploadId` to `file.add`.
+- Call `client.subscribeEvents({ signal, onEvent, onState })` to receive server-sent events from `/events`. The client reconnects automatically after a disconnect. Reload the current data on `ready` or `resync`, and refresh affected resources on `invalidate`. To unsubscribe, call `abort()` on the controller that supplied the signal.
 
-## 反馈问题
+## Feedback
 
-欢迎通过 [GitHub Issues](https://github.com/deckflow/sdk/issues) 提交缺陷和功能建议。报告缺陷时，请附上 SDK 版本、运行环境、最小复现代码、预期结果和实际结果。请先移除令牌、API Key、签名地址和私人文件内容。
+Use [GitHub Issues](https://github.com/deckflow/sdk/issues) to report bugs or request features. For bugs, include the SDK version, runtime environment, a minimal reproduction, and the expected and actual results. Remove tokens, API keys, signed URLs, and private file contents before posting.
