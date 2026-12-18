@@ -1,0 +1,31 @@
+{
+  "name": "@deckflow/sdk",
+  "version": "0.5.0",
+  "description": "Typed HTTP SDK for Deckbase APIs with zero runtime dependencies",
+  "homepage": "https://github.com/deckflow/sdk#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/deckflow/sdk.git"
+  },
+  "bugs": {
+    "url": "https://github.com/deckflow/sdk/issues"
+  },
+  "main": "index.js",
+  "types": "index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "require": "./index.js",
+      "default": "./index.js"
+    }
+  },
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "license": "UNLICENSED"
+}
